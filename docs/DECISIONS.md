@@ -40,3 +40,14 @@ reranker over the top 50, measured with NDCG@10. We swap the parts: FiQA forum p
 OpenAI embeddings become local bge-small (no API cost or daily quota); Cohere rerank becomes a local bge
 cross-encoder. We write our own code and do not copy the cookbook's files, since its license is not checked yet.
 Trade-off: no comparison against their published numbers, so our own ablation table is the only baseline.
+
+## 2026-11-30: bge-small embeddings stored in pgvector
+All 3,242 chunks embedded with BAAI/bge-small-en-v1.5 (384-dim, normalized so cosine = dot product) and indexed with
+HNSW (cosine). Sanity check: "Apple total net sales FY2024" returns the AAPL net sales tables first. No timing or
+quality numbers yet; those come with the retrieval eval in section 1.
+
+## 2026-11-30: Token limit enforced on chunks
+Word counts do not guarantee bge-small's 512-token limit, because tables use many tokens per word. Chunks are now
+also checked with the model tokenizer and split in half at line breaks (or words) until each piece is at most 500
+tokens. 7 chunks in 4 filings (AAPL, AMZN, JPM, NFLX) were over the limit and were rebuilt and re-embedded:
+3,242 -> 3,249 chunks, 0 over the limit, 0 missing vectors. Covered by tests/test_chunk.py.

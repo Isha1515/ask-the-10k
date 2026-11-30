@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS chunks (
     id          BIGSERIAL PRIMARY KEY,
     ticker      TEXT NOT NULL,
     report_date DATE NOT NULL,
+    fiscal_year INT  NOT NULL,
     accession   TEXT NOT NULL,
+    part        TEXT,
     item        TEXT NOT NULL,
     title       TEXT NOT NULL,
     chunk_no    INT  NOT NULL,
@@ -22,26 +24,37 @@ CREATE TABLE IF NOT EXISTS chunks (
 )
 """
 
+# Tables created before part/fiscal_year existed get the new columns here. Safe to run every time.
+ADD_COLUMNS = """
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS fiscal_year INT;
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS part TEXT;
+"""
+
 INSERT_CHUNK = """
-INSERT INTO chunks (ticker, report_date, accession, item, title, chunk_no, word_count, text)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+INSERT INTO chunks
+    (ticker, report_date, fiscal_year, accession, part, item, title, chunk_no, word_count, text)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 
 
 def create_table(conn: psycopg.Connection) -> None:
     conn.execute(CREATE_CHUNKS)
+    conn.execute(ADD_COLUMNS)
 
 
 def replace_filing(
     conn: psycopg.Connection, ticker: str, filing: dict[str, str], chunks: list[Chunk]
 ) -> int:
     """Delete any old chunks for this filing, then insert the new ones. Safe to run twice."""
+    report_date = dt.date.fromisoformat(filing["report_date"])
     conn.execute("DELETE FROM chunks WHERE accession = %s", (filing["accession"],))
     rows = [
         (
             ticker,
-            dt.date.fromisoformat(filing["report_date"]),
+            report_date,
+            report_date.year,  # fiscal year = year the period ends, true for our ten companies
             filing["accession"],
+            c.part,
             c.item,
             c.title,
             c.number,

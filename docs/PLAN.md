@@ -12,9 +12,9 @@ work; it's fine if it runs into January. Tick items as they're done.
 
 ## 1. Data and baseline retrieval (week 1)
 - [x] Download the latest 10-K for the 10 companies (cached, polite to SEC)
-- [ ] Parse into items/sections; turn tables into text that keeps rows and headers together
-- [ ] Chunking: section-aware, ~400-800 tokens with overlap; keep company, fiscal year, item, section, page
-- [ ] Store chunks + metadata in Postgres; embed with bge-small into pgvector
+- [x] Parse into items/sections; turn tables into text that keeps rows and headers together
+- [x] Chunking: section-aware, ~400-800 tokens with overlap; keep company, fiscal year, item, section, page
+- [x] Store chunks + metadata in Postgres; embed with bge-small into pgvector (3,242 chunks, all 384-dim, HNSW index)
 - [ ] BM25 index over the same chunks
 - [ ] Retrieval-only eval set v1 (~100 questions with gold chunks, see EVAL.md)
 - [ ] Baseline numbers: BM25 alone vs vector alone (recall@5, recall@10, MRR) → `reports/`

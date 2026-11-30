@@ -24,6 +24,15 @@ def heading_text(line: str) -> str:
     return " ".join(row_cells(line))
 
 
+PART_HEADING = re.compile(r"^PART\s+(I{1,3}|IV)$", re.IGNORECASE)
+
+
+def part_name(line: str) -> str | None:
+    """'PART III' -> 'Part III'. Returns None for any other line."""
+    match = PART_HEADING.match(heading_text(line))
+    return f"Part {match.group(1).upper()}" if match else None
+
+
 def is_real_heading(line: str) -> bool:
     """True if the line is an Item heading, not a table-of-contents row.
 
