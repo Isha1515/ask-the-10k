@@ -5,6 +5,7 @@ description = "RAG over SEC 10-K filings: hybrid retrieval, reranking, cited ans
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "bm25s>=0.3.17",
     "psycopg[binary]>=3.2",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
