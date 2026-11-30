@@ -3,11 +3,11 @@
 import re
 from dataclasses import dataclass
 
-from ask10k.ingest.parse import is_real_heading
+from ask10k.ingest.parse import heading_text, is_real_heading
 
 MAX_WORDS = 500  # words per chunk; roughly 650 tokens. We'll measure and adjust later.
 
-ITEM_PARTS = re.compile(r"^Item\s+(\d+[A-Za-z]?)\.\s+(.*)$")
+ITEM_PARTS = re.compile(r"^Item\s+(\d+[A-Za-z]?)\.\s*(.*)$", re.IGNORECASE)
 
 
 @dataclass
@@ -33,7 +33,7 @@ def split_sections(text: str) -> list[Section]:
     sections = []
     for n, start in enumerate(starts):
         end = starts[n + 1] if n + 1 < len(starts) else len(lines)
-        match = ITEM_PARTS.match(lines[start].strip())
+        match = ITEM_PARTS.match(heading_text(lines[start]))
         paragraphs = [line.strip() for line in lines[start + 1 : end] if line.strip()]
         sections.append(Section(item=match.group(1), title=match.group(2), paragraphs=paragraphs))
     return sections
@@ -60,7 +60,5 @@ def chunk_filing(text: str, max_words: int = MAX_WORDS) -> list[Chunk]:
     chunks = []
     for section in split_sections(text):
         for number, body in enumerate(chunk_section(section, max_words)):
-            chunks.append(
-                Chunk(item=section.item, title=section.title, number=number, text=body)
-            )
+            chunks.append(Chunk(item=section.item, title=section.title, number=number, text=body))
     return chunks
