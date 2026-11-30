@@ -5,12 +5,13 @@ work; it's fine if it runs into January. Tick items as they're done.
 
 ## 0. Setup
 - [ ] GitHub repo `ask-the-10k` (private until the README is ready), linked to `D:\ask-the-10k`
-- [ ] `uv init`, pyproject with ruff + pytest, `.gitignore`, `.env.example`
-- [ ] Neon project + `vector` extension; `.env` with `DATABASE_URL`, `SEC_USER_AGENT`
+- [x] `uv init`, pyproject with ruff + pytest, `.gitignore`, `.env.example`
+- [x] Neon project + `vector` extension; `.env` with `DATABASE_URL` (verified: Postgres 18.7, pgvector 0.8.7)
+- [x] `.env` with `SEC_USER_AGENT`
 - [ ] Ollama installed; note GPU/RAM in CLAUDE.md and pick candidate models
 
 ## 1. Data and baseline retrieval (week 1)
-- [ ] Download the latest 10-K for the 10 companies (cached, polite to SEC)
+- [x] Download the latest 10-K for the 10 companies (cached, polite to SEC)
 - [ ] Parse into items/sections; turn tables into text that keeps rows and headers together
 - [ ] Chunking: section-aware, ~400-800 tokens with overlap; keep company, fiscal year, item, section, page
 - [ ] Store chunks + metadata in Postgres; embed with bge-small into pgvector

@@ -33,3 +33,10 @@ same eval, one table.
 
 ## 2026-11-27: FastAPI
 Standard for Python AI services; async, typed request/response models, automatic API docs.
+
+## 2026-11-28: Method from the hybrid-retrieval video, our own models and data
+The pipeline shape follows daveebbelaar's hybrid-retrieval lesson: BM25 + dense, fused with RRF (k=60), then a
+reranker over the top 50, measured with NDCG@10. We swap the parts: FiQA forum posts become SEC 10-K chunks;
+OpenAI embeddings become local bge-small (no API cost or daily quota); Cohere rerank becomes a local bge
+cross-encoder. We write our own code and do not copy the cookbook's files, since its license is not checked yet.
+Trade-off: no comparison against their published numbers, so our own ablation table is the only baseline.
